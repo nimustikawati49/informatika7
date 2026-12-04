@@ -279,8 +279,8 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
   function daftar() {
     stopUjian(); document.body.className = '';
     var p = profil();
-    app.innerHTML = '<nav class="topnav"><a href="' + (DARI ? DARI + '/' : './') + '">🏠 Beranda</a><span>' + (/^LAT-/.test(PILIH) ? '🏋️ Latihan' : /^PTS/.test(PILIH) ? '🔒 PTS Online' : '📝 Ulangan Online') + '</span></nav>' +
-      '<header class="hero"><span class="pill">INFORMATIKA KELAS ' + TG + '</span><h1>' + (/^LAT-BAB(\d+)/.test(PILIH) ? 'Latihan Ulangan Bab ' + PILIH.replace(/\D+/g, '') : /^UH-BAB(\d+)/.test(PILIH) ? 'Ulangan Harian Bab ' + PILIH.replace(/\D+/g, '') : /^LAT-SAS/.test(PILIH) ? 'Latihan ASAS' : /^LAT-PTS/.test(PILIH) ? 'Latihan PTS' : /^PTS-/.test(PILIH) ? 'PTS Online' : PILIH === 'PTS' ? 'Latihan PTS &amp; PTS Online' : 'Ulangan Online') + '</h1><p>' + (/^LAT-BAB/.test(PILIH) ? 'Soal acak dari materi web · tanpa token dan tanpa batas waktu · boleh diulang.' : /^UH-BAB/.test(PILIH) ? 'Ulangan harian akhir bab · siapkan token dari guru.' : /^LAT-SAS/.test(PILIH) ? 'Persiapan Asesmen Sumatif Akhir Semester (ASAS): 50 soal Bab 1–3 (45 pilihan ganda + 5 isian) · tanpa token dan tanpa batas waktu · boleh diulang · kunci &amp; pembahasan tampil setelah kirim.' : /^LAT-PTS/.test(PILIH) ? 'Soal acak dari simulasi PTS · tanpa token dan tanpa batas waktu · boleh diulang.' : /^PTS-/.test(PILIH) ? 'Penilaian Tengah Semester · siapkan token dari guru.' : PILIH === 'PTS' ? 'Latihan PTS bebas dikerjakan kapan saja. PTS Online memakai token dari guru.' : 'Ulangan harian akhir bab · Tahun Pelajaran 2026/2027<br>Latihan bebas dikerjakan; ulangan memakai token dari guru.') + '</p></header>' +
+    app.innerHTML = '<nav class="topnav"><a href="' + (DARI ? DARI + '/' : './') + '">🏠 Beranda</a><span>' + (PILIH === 'SAS' ? '🏆 Latihan &amp; Remidi ASAS' : /^LAT-/.test(PILIH) ? '🏋️ Latihan' : /^PTS/.test(PILIH) ? '🔒 PTS Online' : '📝 Ulangan Online') + '</span></nav>' +
+      '<header class="hero"><span class="pill">INFORMATIKA KELAS ' + TG + '</span><h1>' + (/^LAT-BAB(\d+)/.test(PILIH) ? 'Latihan Ulangan Bab ' + PILIH.replace(/\D+/g, '') : /^UH-BAB(\d+)/.test(PILIH) ? 'Ulangan Harian Bab ' + PILIH.replace(/\D+/g, '') : PILIH === 'SAS' ? 'Latihan &amp; Remidi ASAS' : /^LAT-SAS/.test(PILIH) ? 'Latihan ASAS' : /^LAT-PTS/.test(PILIH) ? 'Latihan PTS' : /^PTS-/.test(PILIH) ? 'PTS Online' : PILIH === 'PTS' ? 'Latihan PTS &amp; PTS Online' : 'Ulangan Online') + '</h1><p>' + (/^LAT-BAB/.test(PILIH) ? 'Soal acak dari materi web · tanpa token dan tanpa batas waktu · boleh diulang.' : /^UH-BAB/.test(PILIH) ? 'Ulangan harian akhir bab · siapkan token dari guru.' : PILIH === 'SAS' ? '<b>Latihan</b>: tanpa token &amp; tanpa batas waktu, boleh diulang. <b>Remidi</b>: tanpa token, ada batas waktu, hanya 1 kali, nilai maksimal 100.' : /^LAT-SAS/.test(PILIH) ? 'Persiapan Asesmen Sumatif Akhir Semester (ASAS): 50 soal Bab 1–3 (45 pilihan ganda + 5 isian) · tanpa token dan tanpa batas waktu · boleh diulang · kunci &amp; pembahasan tampil setelah kirim.' : /^LAT-PTS/.test(PILIH) ? 'Soal acak dari simulasi PTS · tanpa token dan tanpa batas waktu · boleh diulang.' : /^PTS-/.test(PILIH) ? 'Penilaian Tengah Semester · siapkan token dari guru.' : PILIH === 'PTS' ? 'Latihan PTS bebas dikerjakan kapan saja. PTS Online memakai token dari guru.' : 'Ulangan harian akhir bab · Tahun Pelajaran 2026/2027<br>Latihan bebas dikerjakan; ulangan memakai token dari guru.') + '</p></header>' +
       '<div class="page"><section class="card"><h2>👋 Identitas</h2><div class="prof">' +
       '<div class="nm"><p class="lbl">Nama lengkap</p><input id="pN" autocomplete="name" value="' + esc(p.nama) + '"></div>' +
       '<div><p class="lbl">Kelas</p><select id="pK"><option value="">Pilih</option>' + 'ABCDEF'.split('').map(function (h) { var k = ANGKA + h; return '<option' + (p.kelas === k ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></div>' +
@@ -302,7 +302,7 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
     var lokal = get(KS);
     api('daftar', {tingkat: ANGKA, nama: p.nama, kelas: p.kelas, guru: GURU}).then(function (d) {
       if (!d.ok) throw new Error(d.pesan);
-      if (PILIH) { d.ulangan = d.ulangan.filter(function (u) { return u.kode.indexOf(PILIH) >= 0; }); d.ulangan.sort(function (a, b) { return (b.latihan ? 1 : 0) - (a.latihan ? 1 : 0); }); }
+      if (PILIH) { d.ulangan = d.ulangan.filter(function (u) { return PILIH === 'SAS' ? /^(LAT|REM)-SAS-/.test(u.kode) : u.kode.indexOf(PILIH) >= 0; }); d.ulangan.sort(function (a, b) { return (b.latihan ? 1 : 0) - (a.latihan ? 1 : 0); }); }
       else {
         /* Tombol "Ulangan Online" di beranda: hanya asesmen utama dengan urutan tetap (yang belum dibuka tetap tampil, terkunci).
            Latihan (LAT-…) dan PTS dibuka dari halaman bab / halaman PTS. */
@@ -317,14 +317,16 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
         var punyaLokal = lokal && lokal.p && lokal.p.kode === u.kode, b, tombol;
         if (u.kosong) return '<div class="uc"><h3>' + esc(u.judul) + '</h3><div class="meta">' + esc(u.kode) + '</div><span class="badge nw">🔒 Belum dibuka</span><span class="muted">Guru membukanya sesuai jadwal.</span></div>';
         if (u.latihan) { b = '<span class="badge on">🏋️ Latihan' + (u.percobaan ? ' · nilai terbaik ' + u.nilaiAkhir : '') + '</span>'; tombol = '<button class="btn gr" data-k="' + u.kode + '">' + (punyaLokal ? '▶ Lanjutkan Latihan' : u.percobaan ? '🔁 Ulangi Latihan' : '▶ Mulai Latihan') + '</button>'; }
+        else if (u.remidi && u.selesai && !punyaLokal && !u.sedang) { b = '<span class="badge ok">✅ Remidi selesai · nilai ' + u.nilaiAkhir + '</span>'; tombol = ''; }
+        else if (u.remidi && !punyaLokal && !u.sedang) { b = '<span class="badge nw">📌 Remidi ASAS · hanya 1 kali</span>'; tombol = u.dibuka ? '<button class="btn rd" data-k="' + u.kode + '">▶ Mulai Remidi</button>' : '<span class="muted">Belum dibuka untuk kelasmu.</span>'; }
         else if (u.tuntas) { b = '<span class="badge ok">✅ Tuntas · nilai ' + u.nilaiAkhir + '</span>'; tombol = ''; }
         else if (punyaLokal || u.sedang) { b = '<span class="badge on">⏳ Sedang dikerjakan</span>'; tombol = '<button class="btn or" data-k="' + u.kode + '">▶ Lanjutkan</button>'; }
         else if (u.percobaan) { b = '<span class="badge rm">🔁 Wajib remedial · nilai terakhir ' + u.nilaiTerakhir + '</span>'; tombol = u.dibuka ? '<button class="btn rd" data-k="' + u.kode + '">🔁 Kerjakan Remedial</button>' : '<span class="muted">Remedial belum dibuka untuk kelasmu.</span>'; }
         else { b = '<span class="badge nw">Belum dikerjakan</span>'; tombol = u.dibuka ? '<button class="btn" data-k="' + u.kode + '">▶ Mulai Ulangan</button>' : '<span class="muted">Belum dibuka untuk kelasmu.</span>'; }
         if (u.percobaan && bisaLihat(u.kode) && !punyaLokal && !u.sedang) tombol += '<button class="btn gh" data-lv="' + u.kode + '">🔍 Lihat Ulangan &amp; Pembahasan</button>';
-        return '<div class="uc' + (/^SUS-/.test(u.kode) ? ' sus' : '') + '"><h3>' + esc(u.judul) + '</h3><div class="meta">' + esc(u.kode) + (u.latihan ? ' · tanpa token & tanpa batas waktu' : ' · ⏱ ' + u.waktu + ' menit') + (u.jumlah ? ' · ' + u.jumlah + ' soal' : '') + (u.percobaan ? ' · sudah ' + u.percobaan + '× dikerjakan' : '') + '</div>' + b + tombol + '</div>';
+        return '<div class="uc' + (/^SUS-/.test(u.kode) ? ' sus' : '') + '"><h3>' + esc(u.judul) + '</h3><div class="meta">' + esc(u.kode) + (u.latihan ? ' · tanpa token & tanpa batas waktu' : ' · ⏱ ' + u.waktu + ' menit' + (u.remidi ? ' · tanpa token · 1 kali' : '')) + (u.jumlah ? ' · ' + u.jumlah + ' soal' : '') + (u.percobaan ? ' · sudah ' + u.percobaan + '× dikerjakan' : '') + '</div>' + b + tombol + '</div>';
       };
-      ul.innerHTML = '<div class="ulist">' + d.ulangan.map(kartuUl).join('') + '</div><p class="muted" style="margin:12px 0 0">Nilai tuntas minimal ' + d.kkm + ' (di atas 64). Jika di bawahnya, kamu wajib mengerjakan remedial sampai tuntas.</p>' +
+      ul.innerHTML = '<div class="ulist">' + d.ulangan.map(kartuUl).join('') + '</div><p class="muted" style="margin:12px 0 0">' + (PILIH === 'SAS' ? 'Remidi ASAS hanya untuk siswa yang diminta guru, dikerjakan <b>1 kali</b>. Nilai yang kamu dapat langsung dicatat (maksimal 100). Berlatihlah dulu di Latihan ASAS.' : 'Nilai tuntas minimal ' + d.kkm + ' (di atas 64). Jika di bawahnya, kamu wajib mengerjakan remedial sampai tuntas.') + '</p>' +
         (susulan ? '<div class="susbox"><h2>🏠 Ulangan Susulan (dikerjakan di rumah)</h2><p class="muted" style="margin:-4px 0 10px">Hanya untuk siswa yang <b>tidak mengikuti</b> ulangan harian di sekolah. Token diberikan guru lewat WA. Selama mengerjakan, kamu <b>dipantau langsung</b> oleh guru: soal yang dikerjakan, keluar layar, dan waktu tercatat.</p>' +
           (susulan.length ? '<div class="ulist">' + susulan.map(kartuUl).join('') + '</div>' : '<div class="msg" style="padding:10px">Belum ada ulangan susulan yang dibuka. Hubungi guru jika kamu belum mengikuti ulangan harian.</div>') + '</div>' : '');
       $$('[data-k]', ul).forEach(function (x) { x.onclick = function () { mulai(x.getAttribute('data-k')); }; });
@@ -383,19 +385,19 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
       '<li>Jawaban tersimpan otomatis. Tekan <b>Selesai &amp; Kirim</b> untuk melihat nilai dan petunjuk.</li>' +
       '<li>Boleh diulang sesuka hati. <b>Nilai terbaikmu</b> tercatat untuk guru.</li></ol>' +
       '<div class="acts"><button class="btn gr" data-x>Mulai latihan</button></div>', '', function () { siap(); });
-    var sus = /^SUS-/.test(S.p.kode);
-    modal('<h2>📋 Tata Tertib ' + (sus ? 'Ulangan Susulan (di rumah)' : 'Ulangan Online') + '</h2>' +
+    var sus = /^SUS-/.test(S.p.kode), rem = /^REM-/.test(S.p.kode);
+    modal('<h2>📋 Tata Tertib ' + (sus ? 'Ulangan Susulan (di rumah)' : rem ? 'Remidi ASAS' : 'Ulangan Online') + '</h2>' +
       '<p class="muted" style="margin:0">' + esc(S.p.judul) + ' · ' + esc(p.nama) + ' · ' + esc(p.kelas) + ' · No. ' + esc(p.absen) + (S.p.percobaan > 1 ? ' · <b>Remedial (percobaan ke-' + S.p.percobaan + ')</b>' : '') + '</p><ol>' +
       '<li>Pastikan nama, kelas, dan nomor absen di atas sudah benar. Jika salah, segera lapor guru.</li>' +
       '<li>Waktu mengerjakan <b>' + S.p.waktu + ' menit</b>, mulai dihitung setelah tata tertib ini ditutup. Sisa waktu tampil di <b>pojok kanan atas</b>. Saat waktu habis, jawaban <b>terkirim otomatis</b>.</li>' +
       '<li><b>Jangan keluar dari layar ulangan</b> (pindah aplikasi, membuka notifikasi, pindah tab, atau menutup layar). Keluar selama <b>' + minK() + ' detik atau lebih</b> dalam sekali keluar <b>dihitung 1 kali keluar</b> dan dilaporkan ke guru. Keluar lebih singkat dari itu tidak dihitung.</li>' +
       (sus ? '<li class="wsus"><b>Kamu dipantau langsung oleh guru</b> selama mengerjakan: nomor soal yang sedang dikerjakan, jumlah jawaban, keluar layar, dan sisa waktu terlihat di layar guru.</li>' +
         '<li class="wsus">Kerjakan <b>sendiri</b> di tempat yang tenang. Jangan membuka buku, internet, aplikasi lain, atau bertanya kepada orang lain. Aktifkan <b>mode senyap / jangan ganggu</b> agar telepon dan notifikasi tidak membuatmu keluar layar.</li>' : '') +
-      '<li>Keluar lebih dari <b>' + a.batasKeluar + ' detik</b> → ulangan <b>terkunci</b> dan hanya bisa dibuka ' + (sus ? 'dengan <b>kode buka dari guru</b> (kirim pesan WA ke guru)' : 'guru/pengawas') + '.</li>' +
+      '<li>Keluar lebih dari <b>' + a.batasKeluar + ' detik</b> → ulangan <b>terkunci</b> dan hanya bisa dibuka ' + (sus ? 'dengan <b>kode buka dari guru</b> (kirim pesan WA ke guru)' : rem ? 'guru/pengawas, atau dengan <b>kode buka dari guru</b> lewat WA' : 'guru/pengawas') + '.</li>' +
       '<li>Dihitung keluar sampai <b>' + a.maksKeluar + ' kali</b> → ulangan <b>terkunci</b>, dan sesudahnya setiap kali keluar lagi akan langsung terkunci. Jawabanmu tetap aman.</li>' +
       '<li>Jawaban tersimpan otomatis di perangkat. Jika HP mati atau halaman tertutup, buka lagi halaman ini lalu pilih <b>Lanjutkan</b>. Waktu tetap berjalan.</li>' +
       '<li>Tandai <b>Ragu-ragu</b> bila belum yakin, lalu periksa kembali lewat <b>Daftar Soal</b> sebelum menekan <b>Selesai &amp; Kirim</b>.</li>' +
-      '<li>Nilai tuntas minimal <b>' + S.p.kkm + '</b>. Jika di bawahnya, kamu <b>wajib remedial</b> sampai tuntas.</li>' +
+      (rem ? '<li>Remidi ASAS hanya <b>1 kali</b>. Nilai yang kamu dapat langsung dicatat apa adanya (maksimal <b>100</b>). Setelah kirim, kamu bisa melihat kunci dan pembahasannya.</li>' : '<li>Nilai tuntas minimal <b>' + S.p.kkm + '</b>. Jika di bawahnya, kamu <b>wajib remedial</b> sampai tuntas.</li>') +
       '<li>Kerjakan sendiri dengan jujur. Berdoalah sebelum mulai 🙏</li></ol>' +
       '<p class="muted">Tekan tombol <b>✕</b> (atau tombol di bawah) untuk menutup tata tertib. Soal tampil dan layar berubah menjadi layar penuh.</p>' +
       '<div class="acts"><button class="btn gr" data-x>Saya mengerti, mulai mengerjakan</button></div>', '', function () { layarPenuh(); siap(); });
@@ -442,14 +444,14 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
     ke(S.i);
     clearInterval(tick); tick = setInterval(waktu, 1000); waktu();
     clearInterval(laporT); laporT = null;
-    if (/^SUS-/.test(S.p.kode)) { lapor(); laporT = setInterval(lapor, 20000); }
+    if (/^(SUS|REM)-/.test(S.p.kode)) { lapor(); laporT = setInterval(lapor, 20000); }
     if (S.kunci) kunciLayar();
   }
   function stopUjian() { clearInterval(tick); tick = null; clearTimeout(retryT); clearInterval(laporT); laporT = null; }
   /* Ulangan susulan (di rumah): perangkat melapor ke guru tiap 20 detik (soal ke-, terjawab, keluar layar, terkunci) untuk halaman Pantau. */
   var laporT = null;
   function lapor() {
-    if (!S || !S.p || !/^SUS-/.test(S.p.kode) || S.kirim) return;
+    if (!S || !S.p || !/^(SUS|REM)-/.test(S.p.kode) || S.kirim) return;
     var sudah = S.p.soal.filter(function (q, i) { return terisi(S.j[i + 1]); }).length;
     var isi = {aksi: 'lapor', sesi: S.p.sesi, soal: S.i + 1, terjawab: sudah, total: S.p.soal.length, keluar: S.keluar, detik: S.detik, kunci: !!S.kunci, pergi: !!S.away, penuh: !!(document.fullscreenElement || document.webkitFullscreenElement)};
     // halaman disembunyikan (pindah aplikasi): sendBeacon tetap terkirim walau browser menangguhkan halaman
@@ -580,7 +582,7 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
   }
   function kunciLayar(dur, batasKali) {
     var m = modal('<h2>🔒 Ulangan Terkunci</h2><p>' + (batasKali ? 'Kamu sudah keluar dari layar ulangan <b>' + S.keluar + ' kali</b> (batas ' + S.p.aturan.maksKeluar + ' kali)' + (dur ? ', terakhir selama <b>' + dur + ' detik</b>' : '') + '. Yang dihitung hanya keluar ' + minK() + ' detik atau lebih. ' : dur ? 'Kamu meninggalkan layar ulangan selama <b>' + dur + ' detik</b> (lebih dari ' + S.p.aturan.batasKeluar + ' detik). ' : '') +
-      'Jawabanmu <b>tetap aman</b>. ' + (/^SUS-/.test(S.p.kode) ? 'Kirim pesan <b>WA ke guru</b>: nama, kelas, dan tulis <i>"ulangan susulan terkunci"</i>. Guru akan memberimu <b>kode buka 4 angka</b>.' : 'Panggil guru/pengawas untuk membuka kunci.') + ' Waktu ulangan tetap berjalan.</p><p class="lbl">' + (/^SUS-/.test(S.p.kode) ? 'Kode buka dari guru' : 'Token pengawas') + '</p>' +
+      'Jawabanmu <b>tetap aman</b>. ' + (/^SUS-/.test(S.p.kode) ? 'Kirim pesan <b>WA ke guru</b>: nama, kelas, dan tulis <i>"ulangan susulan terkunci"</i>. Guru akan memberimu <b>kode buka 4 angka</b>.' : /^REM-/.test(S.p.kode) ? 'Panggil guru/pengawas, atau kirim pesan <b>WA ke guru</b>: nama, kelas, dan tulis <i>"remidi ASAS terkunci"</i> untuk mendapat <b>kode buka 4 angka</b>.' : 'Panggil guru/pengawas untuk membuka kunci.') + ' Waktu ulangan tetap berjalan.</p><p class="lbl">' + (/^SUS-/.test(S.p.kode) ? 'Kode buka dari guru' : /^REM-/.test(S.p.kode) ? 'Token pengawas / kode buka dari guru' : 'Token pengawas') + '</p>' +
       '<input class="inp tok" id="kp" autocomplete="off" autocapitalize="characters" spellcheck="false"><p class="err" id="ke"></p><div class="acts"><button class="btn" id="kb">Buka kunci</button></div>', 'lock');
     var b = $('#kb', m), k = $('#kp', m);
     k.onkeydown = function (e) { if (e.key === 'Enter') b.click(); };
@@ -725,7 +727,7 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
     })();
   }
   /* ---------- LIHAT ULANGAN: soal + jawaban siswa + pembahasan (refleksi). Kunci hanya dikirim server jika siswa sudah tuntas. ---------- */
-  function bisaLihat(kode) { return /^(UH|SUS|LAT-SAS)-/.test(kode || ''); }
+  function bisaLihat(kode) { return /^(UH|SUS|LAT-SAS|REM-SAS)-/.test(kode || ''); }
   function lihat(kode, coba, kembali) {
     var p = profil();
     if (!profOk(p)) { alert('Isi dan simpan identitasmu dulu (nama lengkap, kelas, nomor absen).'); return; }
@@ -780,7 +782,7 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
       return '';
     }
     function kartu(q) {
-      var ada = tautan(pk, q.n), pikir = q.status !== 'benar' && !d.tuntas && !d.latihan;
+      var ada = tautan(pk, q.n), pikir = q.status !== 'benar' && !d.tuntas && !d.latihan && !d.remidi;
       return '<section class="card lv-q ' + q.status + '" data-st="' + q.status + '"><div class="qhead"><span class="qno">Soal ' + q.n + '</span><span class="qtype">' + (JENIS[q.jenis] || 'Soal') + '</span><span class="lv-st ' + q.status + '">' + lbl[q.status] + '</span></div>' +
         (q.jenis !== 'LENGKAPI' ? '<div class="qtext">' + teksHtml(q.teks) + '</div>' : '') + gbr(q.gambar) + jawabHtml(q) +
         (q.pembahasan || q.materi || ada ? '<div class="lv-bh">' +
@@ -790,14 +792,14 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
     }
     var tabs = d.percobaan.length > 1 ? '<div class="lv-tabs" style="margin-top:10px"><span class="muted">Pilih percobaan:</span>' + d.percobaan.map(function (x) {
       return '<button data-c="' + x.coba + '" class="' + (x.coba === d.coba ? 'on' : '') + '">' + (d.latihan ? 'Latihan ' + x.coba : x.coba === 1 ? 'Ulangan' : 'Remedial ' + (x.coba - 1)) + ' · ' + x.nilai + '</button>'; }).join('') + '</div>' : '';
-    var info = d.latihan ? '<div class="lv-info ok">📘 Ini <b>latihan</b>: <b>kunci jawaban</b> dan pembahasan semua soal ditampilkan. Pelajari soal yang belum tepat, lalu ulangi latihannya sampai nilaimu maksimal.</div>' : d.tuntas ? '<div class="lv-info ok">✅ Kamu sudah <b>tuntas</b> (nilai akhir ' + d.nilaiAkhir + '). <b>Kunci jawaban</b> dan pembahasan semua soal ditampilkan supaya kamu bisa belajar dari kesalahan.</div>'
+    var info = d.remidi ? '<div class="lv-info ok">📘 <b>Remidi ASAS</b> (nilai ' + d.nilai + '): <b>kunci jawaban</b> dan pembahasan semua soal ditampilkan. Pelajari soal yang belum tepat untuk persiapan semester berikutnya.</div>' : d.latihan ? '<div class="lv-info ok">📘 Ini <b>latihan</b>: <b>kunci jawaban</b> dan pembahasan semua soal ditampilkan. Pelajari soal yang belum tepat, lalu ulangi latihannya sampai nilaimu maksimal.</div>' : d.tuntas ? '<div class="lv-info ok">✅ Kamu sudah <b>tuntas</b> (nilai akhir ' + d.nilaiAkhir + '). <b>Kunci jawaban</b> dan pembahasan semua soal ditampilkan supaya kamu bisa belajar dari kesalahan.</div>'
       : '<div class="lv-info no">🔒 <b>Kunci jawaban belum ditampilkan</b> karena kamu belum tuntas. Lihat soal yang belum tepat, baca pembahasannya, pelajari materinya, lalu kerjakan remedial. Kunci jawaban terbuka setelah kamu tuntas.</div>';
     var ref = '<section class="card"><h2>📝 Refleksi</h2><div class="lv-sum"><span style="background:var(--green-l);color:var(--green)">✅ Benar ' + hit.benar + '</span>' +
       (hit.sebagian ? '<span style="background:var(--yellow-l);color:#b45309">◐ Sebagian ' + hit.sebagian + '</span>' : '') + (hit.salah ? '<span style="background:var(--red-l);color:var(--red)">❌ Belum tepat ' + hit.salah + '</span>' : '') +
       (hit.kosong ? '<span style="background:var(--red-l);color:var(--red)">⭕ Tidak dijawab ' + hit.kosong + '</span>' : '') + '</div>' +
       '<p class="muted" style="margin:8px 0 0">' + (salah ? 'Tanyakan pada dirimu: soal mana yang paling sulit? Apakah karena belum paham materinya, kurang teliti membaca soal, atau terburu-buru? Pelajari lagi materi di bawah ini.' : 'Hebat, semua jawabanmu benar! Pertahankan cara belajarmu.') + '</p></section>';
     app.innerHTML = '<nav class="topnav"><a href="#" id="lk">◀ Kembali</a><span>🔍 Lihat Ulangan</span></nav>' +
-      '<header class="hero"><span class="pill">LIHAT ULANGAN</span><h1>' + esc(d.judul) + '</h1><p>' + (d.latihan ? 'Latihan ke-' + d.coba : d.coba === 1 ? 'Ulangan' : 'Remedial ke-' + (d.coba - 1)) + ' · nilai ' + d.nilai + '</p></header>' +
+      '<header class="hero"><span class="pill">LIHAT ULANGAN</span><h1>' + esc(d.judul) + '</h1><p>' + (d.remidi ? 'Remidi ASAS' : d.latihan ? 'Latihan ke-' + d.coba : d.coba === 1 ? 'Ulangan' : 'Remedial ke-' + (d.coba - 1)) + ' · nilai ' + d.nilai + '</p></header>' +
       '<div class="page"><section class="card">' + info + tabs +
       (salah ? '<div class="lv-tabs" style="margin-top:10px"><span class="muted">Tampilkan:</span><button data-f="semua" class="on">Semua soal (' + d.soal.length + ')</button><button data-f="perlu">Belum tepat (' + salah + ')</button></div>' : '') + '</section>' +
       ref + materiHtml(pk, {umpan: d.soal}) + d.soal.map(kartu).join('') +
@@ -817,25 +819,25 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
   }
   function hasil(p, d, diam) {
     document.body.className = '';
-    var lat = !!d.latihan, ok = lat ? d.nilai >= d.kkm : d.tuntas, tuntasAkhir = !lat && d.tuntasAkhir;
+    var lat = !!d.latihan, rem = !!d.remidi, ok = lat || rem ? d.nilai >= d.kkm : d.tuntas, tuntasAkhir = !lat && d.tuntasAkhir;
     var benar = d.umpan.filter(function (u) { return u.status === 'benar'; }).length, salah = d.umpan.length - benar;
-    var pesan = lat ? (d.nilai >= 90 ? '🌟 Luar biasa!' : d.nilai >= d.kkm ? '👍 Bagus, pertahankan!' : '💪 Ayo coba lagi!')
+    var pesan = rem ? (d.nilai >= 90 ? '🏆 Hebat sekali!' : d.nilai >= d.kkm ? '🎉 Selamat, remidimu selesai dengan baik!' : '📌 Remidi ASAS sudah terkirim') : lat ? (d.nilai >= 90 ? '🌟 Luar biasa!' : d.nilai >= d.kkm ? '👍 Bagus, pertahankan!' : '💪 Ayo coba lagi!')
       : ok ? (d.nilai >= 90 ? '🏆 Hebat sekali, kamu TUNTAS!' : '🎉 Selamat, kamu TUNTAS!') : 'Nilaimu belum mencapai ' + d.kkm;
     var asal = d.asal ? '<div class="warnbox">⚠️ Kamu menyelesaikan ' + d.umpan.length + ' soal hanya dalam <b>' + Math.max(1, Math.round(d.durasi / 60)) + ' menit</b> dan banyak jawaban yang belum tepat. Sepertinya kamu menjawab terburu-buru. ' +
-      '<b>Baca pembahasan dan materi di bawah dulu</b> sebelum ' + (lat ? 'mengulang latihan' : 'mengerjakan remedial') + '.</div>' : '';
-    var tombol = lat ? '<button class="btn gr" id="rm">🔁 Ulangi Latihan</button>' : tuntasAkhir ? '' : '<button class="btn rd" id="rm">🔁 Kerjakan Remedial</button>';
-    app.innerHTML = '<nav class="topnav"><a href="#" id="kb2">📝 Daftar</a><span>' + (lat ? 'Hasil Latihan' : 'Hasil Ulangan') + '</span></nav>' +
-      '<header class="hero"><span class="pill">' + (lat ? 'HASIL LATIHAN' : 'HASIL') + '</span><h1>' + esc(p.judul) + '</h1><p>' + (lat ? 'Latihan ke-' + d.percobaan : 'Percobaan ke-' + d.percobaan + (d.percobaan > 1 ? ' (remedial)' : '')) + '</p></header>' +
+      '<b>Baca pembahasan dan materi di bawah dulu</b> sebelum ' + (lat ? 'mengulang latihan' : rem ? 'menutup halaman ini' : 'mengerjakan remedial') + '.</div>' : '';
+    var tombol = lat ? '<button class="btn gr" id="rm">🔁 Ulangi Latihan</button>' : rem || tuntasAkhir ? '' : '<button class="btn rd" id="rm">🔁 Kerjakan Remedial</button>';
+    app.innerHTML = '<nav class="topnav"><a href="#" id="kb2">📝 Daftar</a><span>' + (lat ? 'Hasil Latihan' : rem ? 'Hasil Remidi ASAS' : 'Hasil Ulangan') + '</span></nav>' +
+      '<header class="hero"><span class="pill">' + (lat ? 'HASIL LATIHAN' : rem ? 'HASIL REMIDI' : 'HASIL') + '</span><h1>' + esc(p.judul) + '</h1><p>' + (rem ? 'Dikerjakan 1 kali' : lat ? 'Latihan ke-' + d.percobaan : 'Percobaan ke-' + d.percobaan + (d.percobaan > 1 ? ' (remedial)' : '')) + '</p></header>' +
       '<div class="page"><section class="card"><div class="score"><div class="ring ' + (ok ? 'ok' : 'no') + ' pop"><b id="angka">0</b><span>dari 100</span></div><div style="flex:1;min-width:220px">' +
       '<h2 style="color:' + (ok ? 'var(--green)' : lat ? 'var(--navy)' : 'var(--red)') + '">' + pesan + '</h2>' +
-      (!lat && !ok ? '<p>Kamu <b>wajib mengerjakan remedial</b> sampai nilaimu di atas 64. Pelajari materi dan petunjuk di bawah, lalu kerjakan lagi.</p>' : '') +
+      (!lat && !rem && !ok ? '<p>Kamu <b>wajib mengerjakan remedial</b> sampai nilaimu di atas 64. Pelajari materi dan petunjuk di bawah, lalu kerjakan lagi.</p>' : '') +
       '<p>Benar penuh: <b>' + benar + '</b> dari ' + d.umpan.length + ' soal' + (salah ? ' · belum tepat: <b>' + salah + '</b>' : '') + '.<br>' +
-      (lat ? 'Nilai terbaikmu: <b>' + d.nilaiAkhir + '</b>' : 'Nilai akhir yang tercatat: <b>' + d.nilaiAkhir + '</b> (' + (d.tuntasAkhir ? 'Tuntas' : 'Belum tuntas') + ')' +
+      (rem ? 'Nilai Remidi ASAS yang tercatat: <b>' + d.nilaiAkhir + '</b> (nilai apa adanya, maksimal 100)' : lat ? 'Nilai terbaikmu: <b>' + d.nilaiAkhir + '</b>' : 'Nilai akhir yang tercatat: <b>' + d.nilaiAkhir + '</b> (' + (d.tuntasAkhir ? 'Tuntas' : 'Belum tuntas') + ')' +
         (d.tuntasAkhir && d.percobaan > 1 ? '<br><small class="muted">Nilai akhir remedial yang tuntas dicatat ' + d.nilaiAkhir + '.</small>' : '')) + '</p>' +
-      asal + '<div style="display:flex;flex-wrap:wrap;gap:10px">' + tombol + (bisaLihat(p.kode) ? '<button class="btn" id="lv">🔍 ' + (lat ? 'Lihat Soal, Kunci &amp; Pembahasan' : 'Lihat Ulangan &amp; Pembahasan') + '</button>' : '') + '<button class="btn gh" id="kd">📝 Kembali ke daftar</button></div></div></div></section>' +
+      asal + '<div style="display:flex;flex-wrap:wrap;gap:10px">' + tombol + (bisaLihat(p.kode) ? '<button class="btn" id="lv">🔍 ' + (lat || rem ? 'Lihat Soal, Kunci &amp; Pembahasan' : 'Lihat Ulangan &amp; Pembahasan') + '</button>' : '') + '<button class="btn gh" id="kd">📝 Kembali ke daftar</button></div></div></div></section>' +
       peringkatHtml(d) + materiHtml(p, d) +
-      '<section class="card"><h2>🔎 Pembahasan per soal</h2><p class="muted" style="margin-top:-4px">' + (lat && bisaLihat(p.kode) ? 'Kunci dan pembahasan <b>semua soal</b> ada di tombol <b>🔍 Lihat Soal, Kunci &amp; Pembahasan</b> di atas. Ketuk soal' : 'Kunci jawaban tidak ditampilkan. Ketuk soal') + ' yang belum tepat untuk membuka materinya.</p><div class="fgrid">' + umpanHtml(p, d) + '</div></section></div>' +
-      '<footer>' + (lat ? 'Nilai terbaik latihanmu tercatat untuk guru.' : 'Hasil ini sudah tercatat di rekap guru.') + '</footer>';
+      '<section class="card"><h2>🔎 Pembahasan per soal</h2><p class="muted" style="margin-top:-4px">' + ((lat || rem) && bisaLihat(p.kode) ? 'Kunci dan pembahasan <b>semua soal</b> ada di tombol <b>🔍 Lihat Soal, Kunci &amp; Pembahasan</b> di atas. Ketuk soal' : 'Kunci jawaban tidak ditampilkan. Ketuk soal') + ' yang belum tepat untuk membuka materinya.</p><div class="fgrid">' + umpanHtml(p, d) + '</div></section></div>' +
+      '<footer>' + (lat ? 'Nilai terbaik latihanmu tercatat untuk guru.' : rem ? 'Nilai remidimu sudah tercatat di rekap guru.' : 'Hasil ini sudah tercatat di rekap guru.') + '</footer>';
     // angka skor berjalan naik
     var el = $('#angka'), n = 0, step = Math.max(1, Math.round(d.nilai / 40)), iv = setInterval(function () { n = Math.min(d.nilai, n + step); el.textContent = n; if (n >= d.nilai) clearInterval(iv); }, 25);
     if (ok && !diam) setTimeout(function () { confetti(d.nilai >= 90 ? 220 : 120); }, 300);
@@ -862,7 +864,7 @@ body.exam input,body.exam select{user-select:text;-webkit-user-select:text}
   function pantau() {
     document.body.className = '';
     app.innerHTML = '<nav class="topnav"><a href="./ulangan.html">📝 Ulangan Online</a><span>📡 Pantau Ulangan Susulan</span></nav>' +
-      '<header class="hero"><span class="pill">KHUSUS GURU</span><h1>Pantau Ulangan Susulan</h1><p>Siswa yang mengerjakan ulangan susulan di rumah · diperbarui otomatis tiap 15 detik</p></header>' +
+      '<header class="hero"><span class="pill">KHUSUS GURU</span><h1>Pantau Ulangan Susulan &amp; Remidi</h1><p>Siswa yang mengerjakan ulangan susulan di rumah · diperbarui otomatis tiap 15 detik</p></header>' +
       '<div class="page"><section class="card" id="pb"><div class="msg"><div class="spin"></div>Memuat…</div></section></div>';
     var tok = get(KPT);
     if (!tok) return pantauMasuk();

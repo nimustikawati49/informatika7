@@ -3293,7 +3293,7 @@ function bindName(){ $('#nmSave').onclick = function(){ if (readProf()) toast('H
 function lastBtn(){ var l = S.last; if (!l || !BOOKS[l.b] || !BOOKS[l.b].P[l.p]) return ''; var b = BOOKS[l.b]; return '<div class="row"><button class="btn or" id="cont">▶ Lanjutkan: ' + b.short + ' · ' + unit(b) + ' ' + b.P[l.p].no + ' · ' + STEPS[l.s].l + '</button></div>'; }
 function bindLast(){ var c = $('#cont'); if (c) c.onclick = function(){ var l = S.last; nav('b' + l.b + '-p' + l.p + '-s' + l.s); }; }
 var SOON = [
-  {sem:1, sas:true, e:'🏆', label:'ASAS', title:'Persiapan ASAS Semester Ganjil', sub:'50 soal Bab 1–3 · tanpa token · boleh diulang', grad:'linear-gradient(150deg,#7c2d12 0%,#c2410c 60%,#fb923c 100%)'},
+  {sem:1, sas:true, e:'🏆', label:'ASAS', title:'Latihan &amp; Remidi ASAS Semester Ganjil', sub:'Latihan 50 soal (boleh diulang) · Remidi 25 soal (1 kali) · tanpa token', grad:'linear-gradient(150deg,#7c2d12 0%,#c2410c 60%,#fb923c 100%)'},
   {sem:2, e:'🌱', label:'Semester Genap', title:'Materi Semester Genap', sub:'Bab-bab semester genap kelas VII akan ditambahkan secara bertahap', grad:'linear-gradient(150deg,#134e4a 0%,#0f766e 60%,#2dd4bf 100%)'}
 ];
 function semOf(b){ return b.sem || 1; }
@@ -3304,10 +3304,10 @@ function bookCard(b, i){ var sc = bScore(b); return '<button class="bk ring" dat
 function sasCard(s){
   var kls = 'Informatika VII'.indexOf('VIII') >= 0 ? 8 : 7, pdf = 'pdf/Latihan_ASAS_Informatika' + kls + '.pdf';
   var on = /^https?:$/.test(location.protocol) && typeof ULANGAN_URL !== 'undefined' && !!ULANGAN_URL;
-  var sub = (location.pathname.match(/\/(ganjil|genap)\/[^\/]*$/) || [])[1], url = (sub ? '../' : '') + 'ulangan.html?pilih=LAT-SAS' + (sub ? '&dari=' + sub : '');
+  var sub = (location.pathname.match(/\/(ganjil|genap)\/[^\/]*$/) || [])[1], url = (sub ? '../' : '') + 'ulangan.html?pilih=SAS' + (sub ? '&dari=' + sub : '');   // halaman berisi Latihan ASAS (LAT-SAS) + Remidi ASAS (REM-SAS)
   var band = '<span class="e">' + s.e + '</span><div><div class="n">' + s.label + '</div><h3>' + s.title + '</h3></div>';
   return '<div class="bk ring sas">' + (on ? '<a class="band" href="' + url + '">' + band + '</a>' : '<div class="band">' + band + '</div>') +
-    '<div class="bd"><small>📝 ' + s.sub + '</small><div class="sasb">' + (on ? '<a class="go" href="' + url + '">▶ Kerjakan Soal</a>' : '') +
+    '<div class="bd"><small>📝 ' + s.sub + '</small><div class="sasb">' + (on ? '<a class="go" href="' + url + '">▶ Latihan &amp; Remidi</a>' : '') +
     '<a class="pdf" href="' + pdf + '" target="_blank" rel="noopener">📄 PDF Cetak</a></div></div></div>';
 }
 function soonCard(s){ return '<div class="bk ring soon"><div class="band"><span class="e">' + s.e + '</span><div><div class="n">' + s.label + '</div><h3>' + s.title + '</h3></div></div><div class="bd"><small>⏳ Segera hadir</small></div></div>'; }
